@@ -8,7 +8,63 @@
 <Grid><Border x:Name="light" CornerRadius="12"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#28FFFFFF"/><GradientStop Offset="1" Color="#08002932"/></LinearGradientBrush></Border.Background></Border>
 <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock x:Name="glyph" Text="{TemplateBinding Tag}" FontSize="15" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center"/><ContentPresenter VerticalAlignment="Center"/></StackPanel></Grid></Border>
 <ControlTemplate.Triggers><Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="glyph" Property="Visibility" Value="Collapsed"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="light" Property="Background" Value="#2957DFC9"/><Setter TargetName="b" Property="BorderBrush" Value="#55CBB7"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="light" Property="Background" Value="#3300272A"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".52"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="RadioButton"><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#45536B"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border Background="Transparent" x:Name="bg" Padding="14,9" CornerRadius="7"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#E3E9F2"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="bg" Property="Background" Value="#103D43"/><Setter Property="Foreground" Value="White"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="RadioButton">
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Foreground" Value="#314F59"/>
+  <Setter Property="FontWeight" Value="SemiBold"/>
+  <Setter Property="Margin" Value="1,0"/>
+  <Setter Property="Height" Value="40"/>
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="RadioButton">
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+          <Border x:Name="hover" Background="#DDFFFFFF" CornerRadius="20" Opacity="0"/>
+          <Border x:Name="active" CornerRadius="20" BorderThickness="1" BorderBrush="#19595B" Opacity="0">
+            <Border.Effect><DropShadowEffect BlurRadius="7" Direction="270" ShadowDepth="2" Color="#003438" Opacity=".26"/></Border.Effect>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0.65,1">
+                <GradientStop Color="#07847D" Offset="0"/>
+                <GradientStop Color="#006459" Offset=".62"/>
+                <GradientStop Color="#004C4C" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <Border CornerRadius="19" BorderThickness="1">
+              <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#78FFFFFF" Offset="0"/>
+                  <GradientStop Color="#00FFFFFF" Offset=".65"/>
+                </LinearGradientBrush>
+              </Border.BorderBrush>
+            </Border>
+          </Border>
+          <Border x:Name="pressed" Background="#32002728" CornerRadius="20" Visibility="Collapsed"/>
+          <ContentPresenter Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          <Border x:Name="focus" CornerRadius="20" BorderThickness="2" BorderBrush="#39BFAD" Visibility="Collapsed"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter TargetName="active" Property="Opacity" Value="1"/>
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="active" Storyboard.TargetProperty="Opacity" From=".76" To="1" Duration="0:0:0.18" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+          </Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="pressed" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".72"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+<Style x:Key="ModeIcon" TargetType="Path">
+  <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
+  <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+  <Setter Property="StrokeThickness" Value="1.7"/><Setter Property="StrokeLineJoin" Value="Round"/>
+  <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+</Style>
 <Style TargetType="ComboBox"><Setter Property="Height" Value="36"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
 <ToggleButton x:Name="toggle" Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="shell" Background="#CCFFFFFF" CornerRadius="10" BorderBrush="#30074653" BorderThickness="1"><Path Data="M0,0 L5,5 10,0" Stroke="#126659" StrokeThickness="1.6" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,13,0"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shell" Property="BorderBrush" Value="#18A58F"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="shell" Property="BorderBrush" Value="#00756B"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
 <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="12,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -21,9 +77,36 @@
 <DockPanel><StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 <Viewbox Height="32"><Canvas Width="36" Height="36"><Rectangle Width="36" Height="36" RadiusX="10" RadiusY="10" Fill="#00786E"/><Path Fill="White" Data="M12,8 L28,18 12,28 Z"/><Path Stroke="#A6D8FF" StrokeThickness="2" Data="M7,11 L7,25"/></Canvas></Viewbox>
 <TextBlock Text="TiggoVideo" FontSize="21" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center"/><Button x:Name="install" Tag="&#xE896;" Margin="14,0,0,0" Padding="9,6" FontSize="13" Content="Установить на ПК"/></StackPanel>
-<Border Background="#F1F4F8" CornerRadius="10" Padding="4" HorizontalAlignment="Right"><StackPanel x:Name="modes" Orientation="Horizontal">
-<RadioButton x:Name="car" GroupName="profile"><StackPanel Orientation="Horizontal"><Path Width="23" Height="22" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,11 L5,4 17,4 20,11 20,17 2,17 Z M2,11 H20 M5,14 H7 M15,14 H17 M4,17 V20 M18,17 V20"/><TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Машина"/></StackPanel></RadioButton><RadioButton x:Name="pad" GroupName="profile"><StackPanel Orientation="Horizontal"><Path Width="23" Height="22" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,4 H20 V18 H2 Z M16,11 H18"/><TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Планшет"/></StackPanel></RadioButton><RadioButton x:Name="own" GroupName="profile"><StackPanel Orientation="Horizontal"><Path Width="23" Height="22" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M1,6 H7 M11,6 H21 M7,4 H11 V8 H7 Z M1,16 H13 M17,16 H21 M13,14 H17 V18 H13 Z"/><TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Свои настройки"/></StackPanel></RadioButton>
-</StackPanel></Border></DockPanel></Border>
+<Viewbox StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center">
+<Border CornerRadius="25" Padding="3" BorderBrush="#55FFFFFF" BorderThickness="1">
+  <Border.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#D3E2E8" Offset="0"/>
+      <GradientStop Color="#ECF4F7" Offset="1"/>
+    </LinearGradientBrush>
+  </Border.Background>
+  <StackPanel x:Name="modes" Orientation="Horizontal">
+    <RadioButton x:Name="car" GroupName="profile" AutomationProperties.Name="Машина">
+      <StackPanel Orientation="Horizontal">
+        <Path Style="{StaticResource ModeIcon}" Data="M4,10 L6.2,5.8 Q6.7,4.7 8.4,4.7 H15.6 Q17.3,4.7 17.8,5.8 L20,10 M4,10 Q2.5,11 2.5,13 V16 Q2.5,17.5 4,17.5 H20 Q21.5,17.5 21.5,16 V13 Q21.5,11 20,10 Z M4.8,17.5 V19.5 H6.7 V17.5 M17.3,17.5 V19.5 H19.2 V17.5 M5.5,13.4 L8,13.8 M16,13.8 L18.5,13.4 M2,9 L4,10 M22,9 L20,10"/>
+        <TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Машина"/>
+      </StackPanel>
+    </RadioButton>
+    <RadioButton x:Name="pad" GroupName="profile" AutomationProperties.Name="Планшет">
+      <StackPanel Orientation="Horizontal">
+        <Path Style="{StaticResource ModeIcon}" Data="M4.5,4.5 H19.5 Q22,4.5 22,7 V17 Q22,19.5 19.5,19.5 H4.5 Q2,19.5 2,17 V7 Q2,4.5 4.5,4.5 Z M10,16.4 H14"/>
+        <TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Планшет"/>
+      </StackPanel>
+    </RadioButton>
+    <RadioButton x:Name="own" GroupName="profile" AutomationProperties.Name="Свои настройки">
+      <StackPanel Orientation="Horizontal">
+        <Path Style="{StaticResource ModeIcon}" Data="M3,7 H6 M12,7 H21 M3,17 H12 M18,17 H21 M6,7 A3,3 0 1 1 12,7 A3,3 0 1 1 6,7 Z M12,17 A3,3 0 1 1 18,17 A3,3 0 1 1 12,17 Z"/>
+        <TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="Свои настройки"/>
+      </StackPanel>
+    </RadioButton>
+  </StackPanel>
+</Border>
+</Viewbox></DockPanel></Border>
 <Border DockPanel.Dock="Top" x:Name="banner" Visibility="Collapsed" Background="#DEEBFF" Padding="22,5"><DockPanel><Button DockPanel.Dock="Right" x:Name="update" Tag="&#xE895;" Content="Обновить" Background="#005D55" Foreground="White"/><TextBlock x:Name="news" VerticalAlignment="Center"/></DockPanel></Border>
 <Border DockPanel.Dock="Bottom" Background="#DDF9FCFF" Padding="22,14" BorderBrush="#DFE4EB" BorderThickness="0,1,0,0">
 <DockPanel><Button x:Name="start" Tag="&#xE768;" DockPanel.Dock="Right" Width="163" Height="46" Background="#006F68" Foreground="White" FontSize="16" Content="Начать"/>

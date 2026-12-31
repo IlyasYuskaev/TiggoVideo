@@ -25,7 +25,7 @@ partial class Tiggo {
  Tiggo(){
  using(var x=Assembly.GetExecutingAssembly().GetManifestResourceStream("ui.xaml"))win=(Window)XamlReader.Load(x);
  win.MaxHeight=SystemParameters.WorkArea.Height;win.MaxWidth=SystemParameters.WorkArea.Width;
- list=G<ListBox>("files");bar=G<ProgressBar>("progress");
+ list=G<ListBox>("files");list.SelectionChanged+=(o,e)=>{if(list.SelectedIndex>=0)ShowPoster(list.SelectedIndex);};bar=G<ProgressBar>("progress");
  Options("codec","MP4   ·   H.264 + AAC|AVI   ·   DX50 + MP3|MKV   ·   H.264 + AAC",0);
  Options("fps","24|25|30|50|60",2);Options("sound","96|128|160|192|224|256|320",3);Options("hz","44100|48000",1);
  Options("fit","Целиком, с полями|Заполнить, обрезав края",0);
@@ -47,13 +47,19 @@ partial class Tiggo {
  }
  void Pick(){var d=new Microsoft.Win32.OpenFileDialog{Multiselect=true,Filter="Видео|*.mp4;*.avi;*.mkv;*.mov;*.3gp;*.m4v;*.mpg;*.mpeg;*.wmv;*.webm;*.flv;*.ts;*.mts;*.m2ts;*.vob|Все файлы|*.*"};if(d.ShowDialog()==true)Add(d.FileNames);}
  void Add(string[] paths){foreach(string f in paths)if(File.Exists(f)&&!queue.Contains(f))queue.Add(f);Refresh();}
+ void ShowPoster(int index){
+ string f=queue[index];L("film").Text=Path.GetFileNameWithoutExtension(f);L("phase").Text=busy?"Подготовка…":"Видео "+(index+1)+" из "+queue.Count;
+ var hero=G<Border>("poster");hero.Background=win.Background;
+ var img=new Image();hero.Tag=img;Thumbnail(f,img,960,hero);
+ }
  void Refresh(){
+ G<Grid>("queued").Visibility=queue.Count>0?Visibility.Visible:Visibility.Collapsed;G<ProgressBar>("filmbar").Visibility=Visibility.Collapsed;
  list.Items.Clear();bar.Value=0;L("count").Text="Очередь  ·  "+queue.Count;G<Border>("empty").Visibility=queue.Count==0?Visibility.Visible:Visibility.Collapsed;
  G<Button>("clear").IsEnabled=queue.Count>0;L("status").Text=queue.Count==0?"Выберите видео для конвертации":"В очереди файлов – "+queue.Count;
  foreach(string f in queue){
- var row=new DockPanel{Margin=new Thickness(4,7,3,7),ToolTip=f};var remove=new Button{Content="×",FontSize=18,Padding=new Thickness(10,2,10,3),ToolTip="Убрать из очереди",VerticalAlignment=VerticalAlignment.Center};remove.Click+=(o,e)=>{queue.Remove(f);Refresh();};DockPanel.SetDock(remove,Dock.Right);row.Children.Add(remove);
- var thumb=new Image{Width=92,Height=54,Stretch=Stretch.UniformToFill,Margin=new Thickness(0,0,12,0)};row.Children.Add(thumb);Thumbnail(f,thumb);var t=new StackPanel{Margin=new Thickness(0,0,9,0)};t.Children.Add(new TextBlock{Text=Path.GetFileName(f),TextTrimming=TextTrimming.CharacterEllipsis,FontWeight=FontWeights.SemiBold});
- t.Children.Add(new TextBlock{Text=Path.GetExtension(f).TrimStart('.').ToUpper()+"    ·    "+(new FileInfo(f).Length/1048576.0).ToString("0.##")+" МБ",Foreground=Brushes.SlateGray,FontSize=12});row.Children.Add(t);list.Items.Add(new Border{Background=new SolidColorBrush(Color.FromArgb(226,255,255,255)),CornerRadius=new CornerRadius(10),Padding=new Thickness(6,2,6,2),Child=row});}
+ var row=new DockPanel{Margin=new Thickness(4,4,3,4),ToolTip=f};var remove=new Button{Content="×",FontSize=18,Padding=new Thickness(10,2,10,3),ToolTip="Убрать из очереди",VerticalAlignment=VerticalAlignment.Center};remove.Click+=(o,e)=>{queue.Remove(f);Refresh();};DockPanel.SetDock(remove,Dock.Right);row.Children.Add(remove);
+ var thumb=new Image{Width=78,Height=44,Stretch=Stretch.UniformToFill,Margin=new Thickness(0,0,12,0)};row.Children.Add(thumb);Thumbnail(f,thumb);var t=new StackPanel{Margin=new Thickness(0,0,9,0)};t.Children.Add(new TextBlock{Text=Path.GetFileName(f),TextTrimming=TextTrimming.CharacterEllipsis,FontWeight=FontWeights.SemiBold});
+ t.Children.Add(new TextBlock{Text=Path.GetExtension(f).TrimStart('.').ToUpper()+"    ·    "+(new FileInfo(f).Length/1048576.0).ToString("0.##")+" МБ",Foreground=Brushes.SlateGray,FontSize=12});row.Children.Add(t);list.Items.Add(new Border{Background=new SolidColorBrush(Color.FromArgb(226,255,255,255)),CornerRadius=new CornerRadius(10),Padding=new Thickness(6,2,6,2),Child=row});}if(queue.Count>0)list.SelectedIndex=0;
  }
  int Num(string key,int min,int max){int n;if(!int.TryParse(G<TextBox>(key).Text,out n)||n<min||n>max)throw new Exception((key=="width"?"Ширина":key=="height"?"Высота":"Битрейт видео")+" – от "+min+" до "+max);return n;}
  void Params(){
@@ -78,17 +84,17 @@ partial class Tiggo {
  try{Params();}catch(Exception ex){MessageBox.Show(ex.Message);return;}
 
  if(mode==2)try{Directory.CreateDirectory(Path.GetDirectoryName(prefs));File.WriteAllLines(prefs,new[]{C("codec").SelectedIndex.ToString(),C("fps").SelectedIndex.ToString(),C("sound").SelectedIndex.ToString(),C("hz").SelectedIndex.ToString(),w.ToString(),h.ToString(),v.ToString()});}catch{}
- busy=true;stop=false;var start=G<Button>("start");start.Content="Остановить";foreach(var key in new[]{"settings","modes","files","folder","actions","update","install"})G<FrameworkElement>(key).IsEnabled=false;
+ busy=true;stop=false;var start=G<Button>("start");start.Content="Остановить";start.Tag="\uE71A";G<ProgressBar>("filmbar").Visibility=Visibility.Visible;foreach(var key in new[]{"settings","modes","files","folder","actions","update","install"})G<FrameworkElement>(key).IsEnabled=false;
  string dir=L("dest").Text;bool crop=C("fit").SelectedIndex==1;int audio=C("audio").SelectedIndex,done=0;var errors=new List<string>();
  try{L("status").Text="Подготовка FFmpeg…";await Engine();Directory.CreateDirectory(dir);
  for(int i=0;i<queue.Count&&!stop;i++){
- string f=queue[i];list.SelectedIndex=i;list.ScrollIntoView(list.Items[i]);string prefix=(i+1)+" / "+queue.Count+"    "+Path.GetFileName(f);
+ string f=queue[i];list.SelectedIndex=i;G<ProgressBar>("filmbar").Value=0;L("phase").Text="Подготовка…";list.ScrollIntoView(list.Items[i]);string prefix=(i+1)+" / "+queue.Count+"    "+Path.GetFileName(f);
  L("status").Text="Проверяю файл…";int index=i;
- try{await Task.Run(()=>Encode(f,dir,crop,audio,pct=>win.Dispatcher.Invoke((Action)(()=>{bar.Value=(100.0*index+pct)/queue.Count;L("status").Text=pct+"%    "+prefix;}))));done++;}
+ try{await Task.Run(()=>Encode(f,dir,crop,audio,pct=>win.Dispatcher.Invoke((Action)(()=>{G<ProgressBar>("filmbar").Value=pct;L("phase").Text="Конвертация   ·   "+pct+"%";bar.Value=(100.0*index+pct)/queue.Count;L("status").Text=pct+"%    "+prefix;}))));done++;}
  catch(Exception ex){if(!stop)errors.Add(Path.GetFileName(f)+" – "+ex.Message);}
  }}catch(Exception ex){errors.Add(ex.Message);}
  busy=false;foreach(var key in new[]{"settings","modes","files","folder","actions","update","install"})G<FrameworkElement>(key).IsEnabled=true;
- start.Content="Начать";L("status").Text=(stop?"Остановлено. ":"")+"Готово файлов – "+done+" из "+queue.Count;if(errors.Count>0)MessageBox.Show(string.Join("\n",errors),"Проверка файлов");
+ start.Content="Начать";start.Tag="\uE768";G<ProgressBar>("filmbar").Visibility=Visibility.Collapsed;L("phase").Text=stop?"Остановлено":errors.Count==0?"Готово":"Проверьте результат";L("status").Text=(stop?"Остановлено. ":"")+"Готово файлов – "+done+" из "+queue.Count;if(errors.Count>0)MessageBox.Show(string.Join("\n",errors),"Проверка файлов");
  }
 string Exec(string args,double seconds,Action<int> report){
  if(stop)throw new OperationCanceledException();
@@ -119,6 +125,8 @@ string Exec(string args,double seconds,Action<int> report){
  }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
  }
+
+
 
 
 

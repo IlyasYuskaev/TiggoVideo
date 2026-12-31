@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
-[assembly:AssemblyVersion("2.1.1.0")]
-[assembly:AssemblyFileVersion("2.1.1.0")]
+[assembly:AssemblyVersion("2.2.0.0")]
+[assembly:AssemblyFileVersion("2.2.0.0")]
 partial class Tiggo {
  const string releases="https://github.com/IlyasYuskaev/TiggoVideo/releases/";
  const string wheel="https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl";
@@ -122,6 +122,7 @@ partial class Tiggo {
  app.Run(t.win);
  }
 }
+
 
 
 

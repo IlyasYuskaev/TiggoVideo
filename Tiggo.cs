@@ -52,8 +52,8 @@ partial class Tiggo {
  G<Button>("clear").IsEnabled=queue.Count>0;L("status").Text=queue.Count==0?"Выберите видео для конвертации":"В очереди файлов – "+queue.Count;
  foreach(string f in queue){
  var row=new DockPanel{Margin=new Thickness(4,7,3,7),ToolTip=f};var remove=new Button{Content="×",FontSize=18,Padding=new Thickness(10,2,10,3),ToolTip="Убрать из очереди",VerticalAlignment=VerticalAlignment.Center};remove.Click+=(o,e)=>{queue.Remove(f);Refresh();};DockPanel.SetDock(remove,Dock.Right);row.Children.Add(remove);
- var t=new StackPanel{Margin=new Thickness(0,0,9,0)};t.Children.Add(new TextBlock{Text=Path.GetFileName(f),TextTrimming=TextTrimming.CharacterEllipsis,FontWeight=FontWeights.SemiBold});
- t.Children.Add(new TextBlock{Text=Path.GetExtension(f).TrimStart('.').ToUpper()+"    ·    "+(new FileInfo(f).Length/1048576.0).ToString("0.##")+" МБ",Foreground=Brushes.SlateGray,FontSize=12});row.Children.Add(t);list.Items.Add(row);}
+ var thumb=new Image{Width=92,Height=54,Stretch=Stretch.UniformToFill,Margin=new Thickness(0,0,12,0)};row.Children.Add(thumb);Thumbnail(f,thumb);var t=new StackPanel{Margin=new Thickness(0,0,9,0)};t.Children.Add(new TextBlock{Text=Path.GetFileName(f),TextTrimming=TextTrimming.CharacterEllipsis,FontWeight=FontWeights.SemiBold});
+ t.Children.Add(new TextBlock{Text=Path.GetExtension(f).TrimStart('.').ToUpper()+"    ·    "+(new FileInfo(f).Length/1048576.0).ToString("0.##")+" МБ",Foreground=Brushes.SlateGray,FontSize=12});row.Children.Add(t);list.Items.Add(new Border{Background=new SolidColorBrush(Color.FromArgb(226,255,255,255)),CornerRadius=new CornerRadius(10),Padding=new Thickness(6,2,6,2),Child=row});}
  }
  int Num(string key,int min,int max){int n;if(!int.TryParse(G<TextBox>(key).Text,out n)||n<min||n>max)throw new Exception((key=="width"?"Ширина":key=="height"?"Высота":"Битрейт видео")+" – от "+min+" до "+max);return n;}
  void Params(){
@@ -67,8 +67,8 @@ partial class Tiggo {
  }
  void Estimate(){if(busy)return;try{Params();L("estimate").Text="≈ "+((v+b)*0.000452).ToString("0.00")+" ГБ за час видео";}catch(Exception ex){L("estimate").Text=ex.Message;}}
  void Profile(int i){
- mode=i;var sum=G<StackPanel>("summary");sum.Children.Clear();sum.Visibility=i==2?Visibility.Collapsed:Visibility.Visible;G<StackPanel>("custom").Visibility=i==2?Visibility.Visible:Visibility.Collapsed;
- L("profile").Text=new[]{"Chery Tiggo 8 Pro Max","Планшет","Свои настройки"}[i];L("note").Text=new[]{"По образцу видео из машины","По образцу видео с планшета","Задайте параметры готового файла"}[i];
+ mode=i;Scene(i);var sum=G<StackPanel>("summary");sum.Children.Clear();sum.Visibility=i==2?Visibility.Collapsed:Visibility.Visible;G<StackPanel>("custom").Visibility=i==2?Visibility.Visible:Visibility.Collapsed;
+ L("profile").Text=new[]{"Chery Tiggo 8 Pro Plugin Hybrid","TCL BMAX","Свои настройки"}[i];L("note").Text=new[]{"По образцу видео из машины","По образцу видео с планшета","Задайте параметры готового файла"}[i];
  if(i!=2){Params();string[] fields={"Формат","Разрешение","Частота","Видео","Звук","Стерео"};string[] vals={mode==1?"AVI  ·  H.264 (avc1)":"AVI  ·  DX50",w+" × "+h,fps+" кадров/с",v+" кбит/с",mp?"AAC  ·  192 кбит/с":"MP3  ·  192 кбит/с","48 кГц"};
  for(int j=0;j<fields.Length;j++){var row=new DockPanel{Margin=new Thickness(0,5,0,5)};row.Children.Add(new TextBlock{Text=fields[j],Foreground=new SolidColorBrush(Color.FromRgb(80,99,125))});row.Children.Add(new TextBlock{Text=vals[j],HorizontalAlignment=HorizontalAlignment.Right,FontWeight=FontWeights.SemiBold});sum.Children.Add(row);}}
  Estimate();}
@@ -119,5 +119,7 @@ string Exec(string args,double seconds,Action<int> report){
  }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
  }
+
+
 
 

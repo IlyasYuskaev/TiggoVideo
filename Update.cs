@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
-[assembly:AssemblyVersion("2.1.0.0")]
-[assembly:AssemblyFileVersion("2.1.0.0")]
+[assembly:AssemblyVersion("2.1.1.0")]
+[assembly:AssemblyFileVersion("2.1.1.0")]
 partial class Tiggo {
  const string releases="https://github.com/IlyasYuskaev/TiggoVideo/releases/";
  const string wheel="https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl";
@@ -51,7 +51,7 @@ partial class Tiggo {
  checking=true;
  try{
  string v;
- using(var c=Client())v=(await c.DownloadStringTaskAsync(releases+"latest/download/TiggoVideo.version")).Trim();
+ v=await Latest();
  win.Title="TiggoVideo  "+current.ToString(3);if(!Regex.IsMatch(v,@"^\d+\.\d+\.\d+$")||new Version(v+".0")<=current)return;
  latest=v;L("news").Text="Доступна новая версия TiggoVideo  "+v;
  G<Border>("banner").Visibility=Visibility.Visible;
@@ -86,9 +86,9 @@ partial class Tiggo {
  string url=releases+"download/v"+latest+"/TiggoVideo.",tmp=exe+Guid.NewGuid().ToString("N")+".exe",bak=exe+"."+current+".previous";
  try{
  using(var c=Client()){
- byte[] sig=await c.DownloadDataTaskAsync(url+"sig");
+ 
  c.DownloadProgressChanged+=(o,e)=>L("news").Text="Обновление  ·  "+e.ProgressPercentage+"%";
- await c.DownloadFileTaskAsync(new Uri(url+"exe"),tmp);
+ byte[] sig=await Fetch(c,url,latest,tmp);
  Verify(tmp,sig,latest);}
  string state=Save();
  if(File.Exists(bak))throw new Exception("Сохранена резервная копия .previous. Переместите её и повторите.");
@@ -122,6 +122,7 @@ partial class Tiggo {
  app.Run(t.win);
  }
 }
+
 
 
 
